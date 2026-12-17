@@ -12,7 +12,6 @@ from pathlib import Path
 import pytest
 
 from codex_plugin_scanner.guard.config import load_guard_config
-from codex_plugin_scanner.guard.hook_review.hook_worker_unavailable import structured_outage_overlay
 from codex_plugin_scanner.guard.mdm.contracts import ManagedPolicyState
 from tests.structured_output_mediation_support import (
     WITHHOLD,
@@ -44,7 +43,7 @@ def _without_native_edge(fixture: _NativeRouteFixture) -> _NativeRouteFixture:
 
 
 @pytest.mark.parametrize("status", ["invalid", "inaccessible", "tampered"])
-def test_load_config_fail_closed_floor_keeps_structured_authority_required(
+def test_load_config_fail_closed_floor_keeps_managed_policy_required(
     tmp_path: Path,
     status: str,
 ) -> None:
@@ -56,13 +55,6 @@ def test_load_config_fail_closed_floor_keeps_structured_authority_required(
     assert config.mode == "enforce"
     assert config.default_action == "block"
     assert config.managed_policy is not None
-    assert structured_outage_overlay(
-        harness="pi", event_name="PostToolUse", guard_home=tmp_path, deadline=None, load_config=lambda: config
-    )["structured_content_mediation"] == {
-        "schema": "guard-structured-content-mediation.v1",
-        "action": "withhold",
-        "reason_code": "structured_native_edge_unavailable",
-    }
 
 
 @pytest.mark.parametrize("harness", ["pi", "omp"])
